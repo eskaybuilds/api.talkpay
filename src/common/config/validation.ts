@@ -15,4 +15,8 @@ export const validationSchema = Joi.object({
   DATABASE_PASSWORD: Joi.string().required(),
   DATABASE_NAME: Joi.string().required(),
   DATABASE_SYNC: Joi.boolean().default(false),
+
+  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_ACCESS_TTL_SECONDS: Joi.number().integer().min(60).default(900),
+  REFRESH_TOKEN_TTL_DAYS: Joi.number().integer().min(1).default(30),
 });

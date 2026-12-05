@@ -5,7 +5,9 @@ import { LoggerModule } from '@app/logger';
 import { ConfigService } from './common/config/config.service';
 import { ConfigModule as CustomConfigModule } from './common/config/config.module';
 import { validationSchema } from './common/config/validation';
+import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import { HealthModule } from './health/health.module';
     }),
     LoggerModule,
     HealthModule,
+    UsersModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

@@ -50,6 +50,8 @@ jobs:
       DATABASE_PASSWORD: talkpay
       DATABASE_NAME: talkpay_test
       DATABASE_SYNC: false
+      # CI-only signing key for throwaway test tokens; not a real secret.
+      JWT_SECRET: ci-only-e2e-signing-key-not-used-anywhere-else
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
