@@ -11,6 +11,9 @@ export enum EnvironmentKeys {
   DATABASE_PASSWORD = 'DATABASE_PASSWORD',
   DATABASE_NAME = 'DATABASE_NAME',
   DATABASE_SYNC = 'DATABASE_SYNC',
+  JWT_SECRET = 'JWT_SECRET',
+  JWT_ACCESS_TTL_SECONDS = 'JWT_ACCESS_TTL_SECONDS',
+  REFRESH_TOKEN_TTL_DAYS = 'REFRESH_TOKEN_TTL_DAYS',
 }
 
 @Injectable()
@@ -59,6 +62,24 @@ export class ConfigService {
     );
   }
 
+  getJwtSecret(): string {
+    return this.get(EnvironmentKeys.JWT_SECRET);
+  }
+
+  getJwtAccessTtlSeconds(): number {
+    return parseInt(
+      process.env[EnvironmentKeys.JWT_ACCESS_TTL_SECONDS] ?? '900',
+      10,
+    );
+  }
+
+  getRefreshTokenTtlDays(): number {
+    return parseInt(
+      process.env[EnvironmentKeys.REFRESH_TOKEN_TTL_DAYS] ?? '30',
+      10,
+    );
+  }
+
   getTypeOrmConfig(): TypeOrmModuleOptions {
     return {
       type: 'postgres',
@@ -71,6 +92,9 @@ export class ConfigService {
       autoLoadEntities: true,
       logging: false,
       migrationsRun: false,
+      // gen_random_uuid() is built into Postgres 13+, and the app never runs CREATE EXTENSION on connect.
+      uuidExtension: 'pgcrypto',
+      installExtensions: false,
       migrationsTableName: 'migrations',
       migrations: [join(__dirname, '../../../database/migrations/*{.ts,.js}')],
       entities: [join(__dirname, '../../**/*.entity{.ts,.js}')],
