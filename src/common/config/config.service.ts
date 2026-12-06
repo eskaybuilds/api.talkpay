@@ -16,6 +16,11 @@ export enum EnvironmentKeys {
   REFRESH_TOKEN_TTL_DAYS = 'REFRESH_TOKEN_TTL_DAYS',
 }
 
+// Dev-only routes (seed funding) exist only here; anywhere else the module is never registered.
+const DEV_TOOLS_ENVIRONMENTS = new Set(['local', 'test']);
+export const devToolsEnabledFor = (nodeEnv: string | undefined): boolean =>
+  DEV_TOOLS_ENVIRONMENTS.has((nodeEnv ?? '').toLowerCase());
+
 @Injectable()
 export class ConfigService {
   private get(key: EnvironmentKeys): string {
