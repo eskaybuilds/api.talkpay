@@ -7,6 +7,7 @@ import { ConfigModule as CustomConfigModule } from './common/config/config.modul
 import { validationSchema } from './common/config/validation';
 import { AuthModule } from './auth/auth.module';
 import { HealthModule } from './health/health.module';
+import { LedgerModule } from './ledger/ledger.module';
 import { UsersModule } from './users/users.module';
 import { WalletsModule } from './wallets/wallets.module';
 
@@ -29,6 +30,7 @@ import { WalletsModule } from './wallets/wallets.module';
     UsersModule,
     AuthModule,
     WalletsModule,
+    LedgerModule,
   ],
 })
 export class AppModule {}
