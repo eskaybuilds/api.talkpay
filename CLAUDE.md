@@ -1,6 +1,6 @@
 # api.talkpay
 
-NestJS (Fastify adapter) + TypeORM + Postgres API for TalkPay, a chat-driven wallet on the Korapay sandbox. **TEST MODE ONLY**: Korapay test keys, no real money, ever. Package manager: **yarn** (v1). Shape follows `~/projects/bet-pool`.
+NestJS (Fastify adapter) + TypeORM + Postgres API for TalkPay, a chat-driven wallet on a payment provider's sandbox. **TEST MODE ONLY**: provider test keys, no real money, ever. Package manager: **yarn** (v1). Shape follows `~/projects/bet-pool`.
 
 Workspace-level rules (money, authz, git, learning mode) live in `../CLAUDE.md` and `../.hermes/`. This file covers what is specific to this repo.
 
@@ -40,7 +40,9 @@ src/<domain>/
 
 Shared, non-domain code goes in `src/common/` (config, swagger, guards, filters). Reusable libs go in `libs/<name>` with an `@app/<name>` path alias (see `@app/logger`).
 
-Planned domains (Phase 1+, **not created yet**): `auth`, `users`, `wallet`, `ledger`, `korapay`, `chat`, `agent`. The agent must call the same use cases as the HTTP controllers; it never gets its own path to money.
+Domains: `auth`, `users`, `wallets` (built); `ledger`, `payments`, `chat`, `agent` (planned). The agent must call the same use cases as the HTTP controllers; it never gets its own path to money.
+
+**Payment providers are adapters** (workspace ADR *payment-providers-are-adapters-behind-one-port*). `src/payments/` holds the `PaymentProvider` port; each provider (Korapay, Paystack, Flutterwave…) is an adapter in `src/payments/providers/<provider>/`. Only an adapter may know a provider's URLs, signature header, status strings or error messages. No provider name in a domain type, DTO, error code or ledger account (`provider_clearing:<provider>` is the one exception, by design).
 
 Routes use URI versioning (`/v1/...`) once domains exist. `/health` is `VERSION_NEUTRAL`.
 
@@ -55,7 +57,7 @@ Routes use URI versioning (`/v1/...`) once domains exist. `/health` is `VERSION_
 
 - Amounts are **kobo** stored as Postgres `bigint` (TypeORM returns `bigint` as a string; convert with a transformer to `bigint`, never `number` or float).
 - The ledger is the source of truth: double-entry lines, and a balance is the sum of ledger lines, never a mutable counter alone.
-- Money-moving use cases run in one DB transaction, lock rows with `SELECT … FOR UPDATE`, and require an `Idempotency-Key`. Korapay webhooks are deduplicated by reference.
+- Money-moving use cases run in one DB transaction, lock rows with `SELECT … FOR UPDATE`, and require an `Idempotency-Key`. Provider webhooks are deduplicated on `(provider, event, reference)`.
 - Another user's resource returns 404, not 403.
 
 ## Learning-mode boundary
