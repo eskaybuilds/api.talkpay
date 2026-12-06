@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { DataSource, QueryFailedError } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { AuthContext } from '../../auth/interfaces/auth-context';
 import { apiError, ApiErrorCode } from '../../common/errors/api-error';
 import { parsePositiveKobo } from '../../common/money/kobo';
@@ -14,7 +14,10 @@ import {
   TransactionStatus,
   TransactionType,
 } from '../../transactions/entities/transaction.entity';
-import { newTransactionReference } from '../../transactions/reference';
+import {
+  isTransactionReferenceClash,
+  newTransactionReference,
+} from '../../transactions/reference';
 import { TransactionsRepository } from '../../transactions/repositories/transactions.repository';
 import { toTransactionDto } from '../../transactions/usecases/transaction.mapper';
 import { WalletsRepository } from '../../wallets/repositories/wallets.repository';
@@ -104,21 +107,12 @@ export class PerformSeedFundingUsecase {
         );
         return toTransactionDto(transaction);
       } catch (error) {
-        if (attempt >= REFERENCE_ATTEMPTS || !isReferenceClash(error))
+        if (
+          attempt >= REFERENCE_ATTEMPTS ||
+          !isTransactionReferenceClash(error)
+        )
           throw error;
       }
     }
   }
-}
-
-function isReferenceClash(error: unknown): boolean {
-  if (!(error instanceof QueryFailedError)) return false;
-  const driverError = error.driverError as {
-    code?: string;
-    constraint?: string;
-  };
-  return (
-    driverError.code === '23505' &&
-    driverError.constraint === 'UQ_transactions_reference'
-  );
 }

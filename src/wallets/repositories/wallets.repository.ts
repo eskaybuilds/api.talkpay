@@ -25,6 +25,15 @@ export class WalletsRepository {
     });
   }
 
+  // ORDER BY sorts before rows are locked, so every caller takes these locks in the same order and
+  // two transfers between the same wallets (A→B, B→A) wait for each other instead of deadlocking.
+  async lockForUpdate(ids: string[], manager: EntityManager): Promise<void> {
+    await manager.query(
+      `SELECT id FROM wallets WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
+      [ids],
+    );
+  }
+
   async takenHandles(handles: string[]): Promise<Set<string>> {
     if (!handles.length) return new Set();
     const rows = await this.wallets.find({
