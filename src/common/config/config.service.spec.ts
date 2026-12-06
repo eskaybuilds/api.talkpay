@@ -1,4 +1,4 @@
-import { ConfigService } from './config.service';
+import { ConfigService, devToolsEnabledFor } from './config.service';
 
 describe('ConfigService', () => {
   const originalEnv = process.env;
@@ -51,4 +51,15 @@ describe('ConfigService', () => {
       });
     },
   );
+
+  it.each([
+    ['local', true],
+    ['test', true],
+    ['LOCAL', true],
+    ['development', false],
+    ['production', false],
+    [undefined, false],
+  ])('registers dev tools for NODE_ENV=%p: %p', (nodeEnv, expected) => {
+    expect(devToolsEnabledFor(nodeEnv)).toBe(expected);
+  });
 });
