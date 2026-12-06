@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, QueryFailedError, Repository } from 'typeorm';
+import { EntityManager, In, QueryFailedError, Repository } from 'typeorm';
 import { Wallet } from '../entities/wallet.entity';
 
 export type CreateWalletResult =
@@ -36,11 +36,15 @@ export class WalletsRepository {
 
   // The unique indexes are the real arbiter: two people claiming one handle at once can both pass a
   // "free?" check, but only one insert succeeds. The other is reported as a conflict, not a 500.
-  async create(userId: string, handle: string): Promise<CreateWalletResult> {
+  // A conflict aborts the surrounding transaction, so the caller must throw rather than carry on.
+  async create(
+    userId: string,
+    handle: string,
+    manager: EntityManager,
+  ): Promise<CreateWalletResult> {
+    const wallets = manager.getRepository(Wallet);
     try {
-      const wallet = await this.wallets.save(
-        this.wallets.create({ userId, handle }),
-      );
+      const wallet = await wallets.save(wallets.create({ userId, handle }));
       return { ok: true, wallet };
     } catch (error) {
       const driverError =
