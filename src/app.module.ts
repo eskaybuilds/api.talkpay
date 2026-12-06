@@ -14,6 +14,7 @@ import { DevModule } from './dev/dev.module';
 import { HealthModule } from './health/health.module';
 import { LedgerModule } from './ledger/ledger.module';
 import { TransactionsModule } from './transactions/transactions.module';
+import { TransfersModule } from './transfers/transfers.module';
 import { UsersModule } from './users/users.module';
 import { WalletsModule } from './wallets/wallets.module';
 
@@ -38,6 +39,7 @@ import { WalletsModule } from './wallets/wallets.module';
     WalletsModule,
     LedgerModule,
     TransactionsModule,
+    TransfersModule,
     // Waits for .env to load, then decides; in development or production the route never exists.
     ConditionalModule.registerWhen(DevModule, (env) =>
       devToolsEnabledFor(env[EnvironmentKeys.NODE_ENV]),
