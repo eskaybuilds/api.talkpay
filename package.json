@@ -102,6 +102,6 @@
     "typescript-eslint": "^8.20.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
